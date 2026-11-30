@@ -17,7 +17,7 @@
 
     <property>
         <name>javax.jdo.option.ConnectionPassword</name>
-        <value>${env:POSTGRES_PASSWORD}</value>
+        <value>${env.POSTGRES_PASSWORD}</value>
     </property>
 
     <property>

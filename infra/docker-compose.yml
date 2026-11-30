@@ -84,7 +84,15 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-homelake}
       POSTGRES_DB: ${POSTGRES_DB:-metastore}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}
-    depends_on: [spark-master, spark-worker-1, spark-worker-2]
+    depends_on:
+      spark-master:
+        condition: service_started
+      spark-worker-1:
+        condition: service_started
+      spark-worker-2:
+        condition: service_started
+      postgres:
+        condition: service_healthy
     ports:
       - "15002:15002"
       - "4040:4040"
@@ -123,9 +131,12 @@ services:
       - ../:/opt/project:ro
     working_dir: /opt/project
     networks: [bdp]
+    depends_on:
+      postgres:
+        condition: service_healthy
   
   postgres:
-    image: postgres:${POSTGES_VERSION:-16}
+    image: postgres:${POSTGRES_VERSION:-16}
     container_name: homelake-postgres
     hostname: postgres
     environment:

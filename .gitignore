@@ -34,6 +34,7 @@ build/
 logs/
 spark-events/
 eventlogs/
+.planlens/
 
 # Node / frontend
 node_modules/
