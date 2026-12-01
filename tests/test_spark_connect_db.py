@@ -8,7 +8,7 @@ spark= (
         .getOrCreate()
     )
 
-spark.sql("CREATE DATABASE IF NOT EXISTS bronze")
+# spark.sql("CREATE DATABASE IF NOT EXISTS bronze")
 print("Database visible by spark")
 spark.sql("SHOW DATABASES").show(truncate=False)
 spark.stop()
