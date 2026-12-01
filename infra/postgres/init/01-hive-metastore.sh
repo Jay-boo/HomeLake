@@ -1,6 +1,3 @@
-mkdir -p infra/postgres/init
-
-cat > infra/postgres/init/01-hive-metastore.sh <<'EOF'
 #!/bin/bash
 set -Eeuo pipefail
 
