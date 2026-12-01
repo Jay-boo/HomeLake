@@ -1,8 +1,6 @@
+
 ARG SPARK_VERSION=4.0.1
 
-# Spark distribution is taken from the official image (Docker Hub is much faster
-# than archive.apache.org, which is bandwidth-throttled). It ships the
-# hadoop3 / Scala 2.13 build.
 FROM apache/spark:${SPARK_VERSION} AS spark-dist
 
 FROM python:3.12-slim-bookworm
@@ -10,6 +8,8 @@ FROM python:3.12-slim-bookworm
 ARG SPARK_VERSION
 ARG DELTA_VERSION=4.0.0
 ARG POSTGRES_JDBC_VERSION=42.7.8
+ARG HADOOP_VERSION=3.4.1
+ARG AWS_SDK_VERSION=2.24.6
 
 ENV DEBIAN_FRONTEND=noninteractive \
     JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 \
@@ -29,13 +29,17 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY --from=spark-dist /opt/spark "${SPARK_HOME}"
 
-# Delta Lake and PostgreSQL JDBC dependencies are baked into the image.
+# Delta Lake, PostgreSQL JDBC and Hadoop S3A dependencies.
 RUN curl -fsSL "https://repo1.maven.org/maven2/io/delta/delta-spark_2.13/${DELTA_VERSION}/delta-spark_2.13-${DELTA_VERSION}.jar" \
       -o "${SPARK_HOME}/jars/delta-spark_2.13-${DELTA_VERSION}.jar" \
     && curl -fsSL "https://repo1.maven.org/maven2/io/delta/delta-storage/${DELTA_VERSION}/delta-storage-${DELTA_VERSION}.jar" \
       -o "${SPARK_HOME}/jars/delta-storage-${DELTA_VERSION}.jar" \
     && curl -fsSL "https://repo1.maven.org/maven2/org/postgresql/postgresql/${POSTGRES_JDBC_VERSION}/postgresql-${POSTGRES_JDBC_VERSION}.jar" \
-      -o "${SPARK_HOME}/jars/postgresql-${POSTGRES_JDBC_VERSION}.jar"
+      -o "${SPARK_HOME}/jars/postgresql-${POSTGRES_JDBC_VERSION}.jar" \
+    && curl -fsSL "https://repo1.maven.org/maven2/org/apache/hadoop/hadoop-aws/${HADOOP_VERSION}/hadoop-aws-${HADOOP_VERSION}.jar" \
+      -o "${SPARK_HOME}/jars/hadoop-aws-${HADOOP_VERSION}.jar" \
+    && curl -fsSL "https://repo1.maven.org/maven2/software/amazon/awssdk/bundle/${AWS_SDK_VERSION}/bundle-${AWS_SDK_VERSION}.jar" \
+      -o "${SPARK_HOME}/jars/bundle-${AWS_SDK_VERSION}.jar"
 
 COPY conf/spark-defaults.conf "${SPARK_HOME}/conf/spark-defaults.conf"
 COPY conf/hive-site.xml "${SPARK_HOME}/conf/hive-site.xml"

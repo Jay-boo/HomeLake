@@ -4,6 +4,6 @@
 # before handing over to the service command.
 set -euo pipefail
 
-mkdir -p /opt/data/spark-events /opt/data/warehouse
+mkdir -p /opt/data/spark-events 
 
 exec "$@"

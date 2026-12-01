@@ -32,6 +32,6 @@
 
     <property>
         <name>hive.metastore.warehouse.dir</name>
-        <value>file:/opt/data/warehouse</value>
+        <value>s3a://homelake-warehouse/warehouse</value>
     </property>
 </configuration>
