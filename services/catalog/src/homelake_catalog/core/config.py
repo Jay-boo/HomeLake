@@ -19,6 +19,9 @@ class Settings(BaseSettings):
     postgres_db:str="metastore"
     postgres_password:SecretStr
     debug:bool=True
+    minio_endpoint:str="http://minio:9000"
+    minio_bucket:str ="homelake-warehouse"
+    minio_base_path:str="warehouse/"
     
 
     @property
